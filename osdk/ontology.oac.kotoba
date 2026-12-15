@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-isl
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.islmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-isl")
+  (:iri-base "https://itonami.cloud/ns/isl-market-entry-compliance#")
+
+  (class :isl-market-entry-compliance/ProcurementAuthority
+    (:extends [:kotoba/Resource])
+    (:implements [:isl-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :isl-market-entry-compliance/entityId)
+    (:required [:isl-market-entry-compliance/entityId :isl-market-entry-compliance/authorityName :isl-market-entry-compliance/isActive :isl-market-entry-compliance/iso3166Code :isl-market-entry-compliance/lastVerified])
+    (:invariant "Must never reference decommissioned authorities (e.g. Ríkiskaup) as current; only active authorities like Fjársýslan/FMA are valid.")
+    (:meaning "Authoritative reference catalog of current Icelandic procurement authorities and statutes"))
+
+  (class :isl-market-entry-compliance/MarketEntryOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:isl-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :isl-market-entry-compliance/entityId)
+    (:required [:isl-market-entry-compliance/entityId :isl-market-entry-compliance/operatorName :isl-market-entry-compliance/registrationStatus :isl-market-entry-compliance/vatAgentRegistered :isl-market-entry-compliance/nonresidentClearanceObtained])
+    (:invariant "Every governor check must produce a deterministic pass/fail verdict; no advisory-only output is permitted.")
+    (:meaning "Independent validation contract ensuring LLM advice conforms to official spec-basis"))
+
+  (class :isl-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:isl-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :isl-market-entry-compliance/entityId)
+    (:required [:isl-market-entry-compliance/entityId :isl-market-entry-compliance/governorName :isl-market-entry-compliance/checkCount :isl-market-entry-compliance/staleProcurementDetected :isl-market-entry-compliance/lastRunAt])
+    (:invariant "Graph must interrupt before :request-approval to ensure human-in-the-loop governance before any procurement action.")
+    (:meaning "StateGraph actor orchestrating the market-entry compliance workflow"))
+
+  (class :isl-market-entry-compliance/StatuteProvision
+    (:extends [:kotoba/Resource])
+    (:implements [:isl-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :isl-market-entry-compliance/entityId)
+    (:required [:isl-market-entry-compliance/entityId :isl-market-entry-compliance/actNumber :isl-market-entry-compliance/provisionText :isl-market-entry-compliance/sectorRestriction :isl-market-entry-compliance/effectiveDate])
+    (:invariant "An operator without a registered VAT agent must be flagged as non-compliant (vsk-unregistered check).")
+    (:meaning "Domain rule enforcing VAT agent registration for non-resident operators"))
+
+  (class :isl-market-entry-compliance/ProcurementPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:isl-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :isl-market-entry-compliance/entityId)
+    (:required [:isl-market-entry-compliance/entityId :isl-market-entry-compliance/phaseName :isl-market-entry-compliance/phaseOrder :isl-market-entry-compliance/isMandatory :isl-market-entry-compliance/estimatedDurationDays])
+    (:invariant "Non-resident operators must obtain clearance before participating in any procurement phase (nonresident-clearance-missing check).")
+    (:meaning "Domain rule enforcing nonresident clearance before market entry"))
+
+  (class :isl-market-entry-compliance/FisheriesCapRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:isl-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :isl-market-entry-compliance/entityId)
+    (:required [:isl-market-entry-compliance/entityId :isl-market-entry-compliance/quotaAllocated :isl-market-entry-compliance/quotaConsumed :isl-market-entry-compliance/capExceeded :isl-market-entry-compliance/lastUpdated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record tracking fisheries quota/cap compliance for market-entry operators in Iceland."))
+
+  (relation :isl-market-entry-compliance/governorOverseesOperator
+    (:from :isl-market-entry-compliance/ComplianceGovernor)
+    (:to :isl-market-entry-compliance/MarketEntryOperator)
+    (:foreign-key :isl-market-entry-compliance/entityId))
+
+  (relation :isl-market-entry-compliance/operatorEngagesAuthority
+    (:from :isl-market-entry-compliance/MarketEntryOperator)
+    (:to :isl-market-entry-compliance/ProcurementAuthority)
+    (:foreign-key :isl-market-entry-compliance/entityId))
+
+  (relation :isl-market-entry-compliance/authorityEnactsProvision
+    (:from :isl-market-entry-compliance/ProcurementAuthority)
+    (:to :isl-market-entry-compliance/StatuteProvision)
+    (:foreign-key :isl-market-entry-compliance/entityId))
+
+  (relation :isl-market-entry-compliance/operatorParticipatesInPhase
+    (:from :isl-market-entry-compliance/MarketEntryOperator)
+    (:to :isl-market-entry-compliance/ProcurementPhase)
+    (:foreign-key :isl-market-entry-compliance/entityId))
+
+  (relation :isl-market-entry-compliance/operatorSubjectToCap
+    (:from :isl-market-entry-compliance/MarketEntryOperator)
+    (:to :isl-market-entry-compliance/FisheriesCapRecord)
+    (:foreign-key :isl-market-entry-compliance/entityId))
+
+  (action :isl-market-entry-compliance/register-market-entry-operator
+    (:target :isl-market-entry-compliance/MarketEntryOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new market-entry operator record and initiate registration workflow."))
+
+  (action :isl-market-entry-compliance/run-compliance-governor-check
+    (:target :isl-market-entry-compliance/ComplianceGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a compliance check against the spec-basis catalog for a given operator."))
+
+  (action :isl-market-entry-compliance/verify-procurement-authority-status
+    (:target :isl-market-entry-compliance/ProcurementAuthority)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verify whether a procurement authority is currently active or decommissioned."))
+
+  (action :isl-market-entry-compliance/update-fisheries-cap-consumption
+    (:target :isl-market-entry-compliance/FisheriesCapRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record additional fisheries quota consumption and check cap compliance."))
+
+  (action :isl-market-entry-compliance/advance-procurement-phase
+    (:target :isl-market-entry-compliance/ProcurementPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition an operator's procurement engagement to the next phase."))
+
+)
