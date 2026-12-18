@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryOperator } from './MarketEntryOperator.js';
+import type { Iso3166IslSchemeEntry } from './Iso3166IslSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FisheriesCapRecord {
+export namespace Iso3166IslReceipt {
   export type PropertyKeys =
-    | 'capExceeded'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastUpdated'
-    | 'quotaAllocated'
-    | 'quotaConsumed'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly subjectOperator: $SingleLinkAccessor<MarketEntryOperator>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166IslSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapExceeded'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capExceeded: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace FisheriesCapRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace FisheriesCapRecord {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuotaAllocated'
+     *   display name: 'ReceiptId'
      */
-    readonly quotaAllocated: $PropType['double'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'QuotaConsumed'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly quotaConsumed: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace FisheriesCapRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FisheriesCapRecord, FisheriesCapRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166IslReceipt, Iso3166IslReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FisheriesCapRecord.Props = keyof FisheriesCapRecord.Props,
-  > = $Osdk.Instance<FisheriesCapRecord, OPTIONS, K>;
+    K extends keyof Iso3166IslReceipt.Props = keyof Iso3166IslReceipt.Props,
+  > = $Osdk.Instance<Iso3166IslReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FisheriesCapRecord.Props = keyof FisheriesCapRecord.Props,
+    K extends keyof Iso3166IslReceipt.Props = keyof Iso3166IslReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FisheriesCapRecord extends $ObjectTypeDefinition {
+export interface Iso3166IslReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FisheriesCapRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166IslReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FisheriesCapRecord.ObjectSet;
-    props: FisheriesCapRecord.Props;
-    linksType: FisheriesCapRecord.Links;
-    strictProps: FisheriesCapRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FisheriesCapRecord';
-    description: 'A record tracking fisheries quota/cap compliance for market-entry operators in Iceland.';
-    displayName: 'Fisheries Cap Record';
+    objectSet: Iso3166IslReceipt.ObjectSet;
+    props: Iso3166IslReceipt.Props;
+    linksType: Iso3166IslReceipt.Links;
+    strictProps: Iso3166IslReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166IslReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-ISL.';
+    displayName: 'ISO3166-ISL Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface FisheriesCapRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      subjectOperator: $ObjectMetadata.Link<MarketEntryOperator, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166IslSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapExceeded'
+       *   display name: 'CanonicalTargetId'
        */
-      capExceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface FisheriesCapRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface FisheriesCapRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuotaAllocated'
+       *   display name: 'ReceiptId'
        */
-      quotaAllocated: $PropertyDef<'double', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuotaConsumed'
+       *   display name: 'RepositoryAnchorId'
        */
-      quotaConsumed: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface FisheriesCapRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.FisheriesCapRecord';
+    rid: 'ri.Iso3166IslReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FisheriesCapRecord = {
+export const Iso3166IslReceipt = {
   type: 'object',
-  apiName: 'FisheriesCapRecord',
+  apiName: 'Iso3166IslReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FisheriesCapRecord',
+    rid: 'ri.Iso3166IslReceipt',
   },
-} satisfies FisheriesCapRecord & { internalDoNotUseMetadata: { rid: string } } as FisheriesCapRecord;
+} satisfies Iso3166IslReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166IslReceipt;
